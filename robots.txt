@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+Disallow: /kiosko
+Sitemap: https://nextlegalhn.github.io/sitemap.xml
