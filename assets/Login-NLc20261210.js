@@ -11,6 +11,9 @@ import{t as e}from"./ArrowLeft.es-BKYT7vjo.js";import{Cn as t,En as n,It as r,Kt
     [K,KS]=(0,_.useState)(``),
     [Z,ZS]=(0,_.useState)(``),
     [U,US]=(0,_.useState)(``),
+    [V,VS]=(0,_.useState)(``),
+    [E,ES]=(0,_.useState)(``),
+    [T,TS]=(0,_.useState)(0),
     crear=q.get(`crear`)===`1`,
     LS=`nextlegal.cuentas.v1`,
     leer=()=>{try{return JSON.parse(localStorage.getItem(LS)||`{}`)||{}}catch{return{}}},
@@ -18,14 +21,29 @@ import{t as e}from"./ArrowLeft.es-BKYT7vjo.js";import{Cn as t,En as n,It as r,Kt
     correo=g.trim().toLowerCase(),
     demo=o(correo,`__x__`)!==null||[`cliente@nextlegal.hn`,`abogado@nextlegal.hn`].includes(correo),
     existe=demo||!!leer()[correo],
-    reiniciar=()=>{KS(``),ZS(``),US(``)},
+    reiniciar=()=>{KS(``),ZS(``),US(``),VS(``),TS(0)},
+    ajustes=()=>{let c=window.NL_CORREO||{};return c.servicio&&c.plantilla&&c.clave?c:null},
+    resumen=async e=>{try{let t=await crypto.subtle.digest(`SHA-256`,new TextEncoder().encode(`nl:`+e));return Array.from(new Uint8Array(t)).map(e=>e.toString(16).padStart(2,`0`)).join(``)}catch{return`p:`+e}},
     validar=()=>{let t={};return c(correo)||(t.email=`Escriba su correo, por ejemplo nombre@gmail.com`),y.length<8&&(t.pass=`La contraseña debe tener al menos 8 caracteres`),t},
-    enviar=()=>{let t=validar();if(k(t),Object.keys(t).length)return;let e=String(Math.floor(1e5+Math.random()*9e5));KS(e),ZS(correo),US(``),k({})},
+    enviar=async()=>{
+      let t=validar();if(k(t),Object.keys(t).length)return;
+      if(T&&Z===correo&&Date.now()-T<3e4){k({code:`Espere unos segundos antes de pedir otro código.`});return}
+      let e=String(1e5+crypto.getRandomValues(new Uint32Array(1))[0]%9e5),c=ajustes(),pantalla=demo||!c;
+      if(!pantalla){
+        ES(`enviando`);
+        try{let r=await fetch(`https://api.emailjs.com/api/v1.0/email/send`,{method:`POST`,headers:{"Content-Type":`application/json`},body:JSON.stringify({service_id:c.servicio,template_id:c.plantilla,user_id:c.clave,template_params:{to_email:correo,codigo:e,minutos:`10`}})});if(!r.ok)throw Error(String(r.status))}
+        catch{ES(``),k({email:`No pudimos enviar el código a este correo. Revise que esté bien escrito e intente de nuevo.`});return}
+        ES(``)
+      }
+      KS(await resumen(e)),VS(pantalla?e:``),ZS(correo),US(``),TS(Date.now()),k({})
+    },
     destino=e=>{let t=q.get(`volver`);return t&&t.startsWith(`/`)&&!t.startsWith(`//`)?t:a[e]},
-    entrar=()=>{
+    entrar=async()=>{
+      if(E)return;
       let t=validar();
       if(!K||Z!==correo){if(k(t),Object.keys(t).length)return;enviar();return}
-      if(U.trim()!==K){k({code:`El código no coincide. Revise el correo o pida uno nuevo.`});return}
+      if(Date.now()-T>6e5){k({code:`El código venció. Pida uno nuevo.`});return}
+      if(await resumen(U.trim())!==K){k({code:`El código no coincide. Revise el correo o pida uno nuevo.`});return}
       let r=o(g,y),l=leer(),s=l[correo];
       if(!r&&demo){k({pass:`La contraseña no coincide con esta cuenta.`});return}
       if(!r&&s&&s.pass!==y){k({pass:`La contraseña no coincide con esta cuenta.`});return}
@@ -64,18 +82,18 @@ import{t as e}from"./ArrowLeft.es-BKYT7vjo.js";import{Cn as t,En as n,It as r,Kt
         N&&(0,w.jsx)(`p`,{className:`ln-help`,role:`status`,children:`Escriba su correo y una contraseña nueva de al menos 8 caracteres, y confirme con el código que le enviamos.`}),
         K&&Z===correo
           ?(0,w.jsxs)(`div`,{className:`ln-code`,children:[
-              (0,w.jsxs)(`p`,{className:`ln-code-sent`,role:`status`,children:[`Le enviamos un código de 6 dígitos a `,(0,w.jsx)(`b`,{children:Z}),`.`]}),
-              (0,w.jsxs)(`div`,{className:`ln-code-mail`,"aria-label":`Correo de Next Legal`,children:[
-                (0,w.jsx)(`small`,{children:`Next Legal · Su código de verificación`}),
-                (0,w.jsx)(`b`,{children:K})]}),
+              (0,w.jsxs)(`p`,{className:`ln-code-sent`,role:`status`,children:V&&demo?[`Cuenta de demostración: su código para `,(0,w.jsx)(`b`,{children:Z}),` es este.`]:[`Le enviamos un código de 6 dígitos a `,(0,w.jsx)(`b`,{children:Z}),`. Revise su bandeja de entrada y la carpeta de spam. El código vence en 10 minutos.`]}),
+              V&&(0,w.jsxs)(`div`,{className:`ln-code-mail`,"aria-label":`Código de demostración`,children:[
+                (0,w.jsx)(`small`,{children:demo?`Next Legal · Código de demostración`:`Next Legal · Su código de verificación`}),
+                (0,w.jsx)(`b`,{children:V})]}),
               (0,w.jsxs)(`label`,{className:`lx-field`,children:[
                 (0,w.jsx)(`span`,{children:`3. Código del correo`}),
                 (0,w.jsx)(`input`,{inputMode:`numeric`,autoComplete:`one-time-code`,maxLength:6,value:U,onChange:e=>US(e.target.value.replace(/\D/g,``).slice(0,6)),placeholder:`000000`,"aria-invalid":!!O.code,className:`ln-code-input`}),
                 O.code&&(0,w.jsx)(`small`,{className:`lx-err`,children:O.code})]}),
-              (0,w.jsx)(`button`,{type:`button`,className:`ln-forgot ln-resend`,onClick:enviar,children:`Enviar otro código`})]})
+              (0,w.jsx)(`button`,{type:`button`,className:`ln-forgot ln-resend`,onClick:enviar,disabled:!!E,children:E?`Enviando…`:`Enviar otro código`})]})
           :null,
-        (0,w.jsxs)(`button`,{className:`lx-btn lx-btn-lg lx-btn-block`,disabled:A||(!!K&&Z===correo&&U.length<6),children:[
-          (0,w.jsx)(`span`,{children:A?(existe?`Entrando…`:`Creando su cuenta…`):!K||Z!==correo?`Enviar código al correo`:existe?(m===`abogado`?`Entrar a mi despacho`:`Iniciar sesión`):`Crear mi cuenta`}),
+        (0,w.jsxs)(`button`,{className:`lx-btn lx-btn-lg lx-btn-block`,disabled:A||!!E||(!!K&&Z===correo&&U.length<6),children:[
+          (0,w.jsx)(`span`,{children:A?(existe?`Entrando…`:`Creando su cuenta…`):E?`Enviando código…`:!K||Z!==correo?`Enviar código al correo`:existe?(m===`abogado`?`Entrar a mi despacho`:`Iniciar sesión`):`Crear mi cuenta`}),
           (0,w.jsx)(`span`,{className:`lx-btn-icon`,children:A?(0,w.jsx)(`span`,{className:`ln-spin`}):(0,w.jsx)(u,{weight:`fill`,size:22})})]}),
         (0,w.jsx)(`p`,{className:`ln-new`,children:`Si su correo aún no tiene cuenta, la creamos al confirmar el código.`})]})]})]})
 }
