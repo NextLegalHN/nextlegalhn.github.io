@@ -5,5 +5,5 @@
 window.NL_CORREO = {
   servicio: "service_gre8t3z",
   plantilla: "template_uuneaig",
-  clave: ""   // <- pegue aquí, entre las comillas, la Public Key (EmailJS > Account > General)
+  clave: ""   // AEg_3TwNMYyShFGxa
 };
