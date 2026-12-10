@@ -5,5 +5,5 @@
 window.NL_CORREO = {
   servicio: "service_gre8t3z",
   plantilla: "template_uuneaig",
-  clave: ""   "AEg_3TwNMYyShFGxa",
+  clave: "AEg_3TwNMYyShFGxa",
 };
